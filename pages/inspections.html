@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inspections | FieldSync</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        .auth-checking .app-layout {
+            display: none;
+        }
+
+        .auth-loading {
+            display: none;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            font-family: Inter, sans-serif;
+        }
+
+        .auth-checking .auth-loading {
+            display: flex;
+        }
+
+        .inspection-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .inspection-filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .inspection-filters input,
+        .inspection-filters select {
+            min-height: 42px;
+            padding: 9px 12px;
+            border: 1px solid #dce3e8;
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+        }
+
+        .inspection-filters input {
+            min-width: 230px;
+        }
+
+        .inspection-count {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .inspection-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .inspection-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .inspection-table th,
+        .inspection-table td {
+            padding: 15px 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f2;
+            font-size: 13px;
+        }
+
+        .inspection-table th {
+            color: #64748b;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+        .inspection-table td {
+            color: #334155;
+        }
+
+        .inspection-title {
+            color: #172033;
+            font-weight: 600;
+        }
+
+        .inspection-delete {
+            border: none;
+            background: #fff1f2;
+            color: #e11d48;
+            border-radius: 6px;
+            padding: 7px 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .inspection-delete:hover {
+            background: #ffe4e6;
+        }
+
+        .inspection-empty {
+            text-align: center;
+            padding: 40px 15px;
+            color: #64748b;
+        }
+
+        .inspection-empty[hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .inspection-filters,
+            .inspection-filters input,
+            .inspection-filters select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="auth-checking">
+
+    <!-- AUTHENTICATION LOADING -->
+    <div class="auth-loading">
+        <p>Verifying your account...</p>
+    </div>
+
+
+    <!-- APPLICATION LAYOUT -->
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">F</div>
+
+                <div class="brand-text">
+                    <h2>FieldSync</h2>
+                    <span>Field Operations</span>
+                </div>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="./dashboard.html" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="./inspections.html" class="nav-link active">
+                    <span class="nav-icon">☷</span>
+                    <span>Inspections</span>
+                </a>
+
+                <a href="./sync-center.html" class="nav-link">
+                    <span class="nav-icon">⟳</span>
+                    <span>Sync Center</span>
+                </a>
+
+                <a href="./profile.html" class="nav-link">
+                    <span class="nav-icon">♙</span>
+                    <span>Profile</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+                    <div>
+                        <strong>Need help?</strong>
+                        <p>Contact support</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    FieldSync v1.0
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="breadcrumb">
+                    <span>Workspace</span>
+                    <span>/</span>
+                    <strong>Inspections</strong>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="connection-status">
+                        <span
+                            class="connection-dot"
+                            id="connectionDot"
+                        ></span>
+
+                        <span id="connectionText">Checking...</span>
+                    </div>
+
+                    <div class="user-profile">
+
+                        <div class="user-avatar" id="userAvatar">
+                            U
+                        </div>
+
+                        <div class="user-details">
+                            <strong id="userName">User</strong>
+                            <span id="userEmail">user@email.com</span>
+                        </div>
+
+                        <button
+                            class="logout-button"
+                            id="logoutBtn"
+                            type="button"
+                        >
+                            Logout
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- OFFLINE BANNER -->
+            <div class="offline-banner" id="offlineBanner" hidden>
+                You are offline. Your local inspection records remain available.
+            </div>
+
+
+            <!-- PAGE CONTENT -->
+            <section class="page-content">
+
+                <div class="welcome-section">
+
+                    <div>
+                        <span class="welcome-label">
+                            FIELD OPERATIONS
+                        </span>
+
+                        <h1>Inspections</h1>
+
+                        <p>
+                            View, search and manage all your inspection records.
+                        </p>
+                    </div>
+
+                    <a
+                        href="./create-inspection.html"
+                        class="primary-button"
+                    >
+                        + Create Inspection
+                    </a>
+
+                </div>
+
+
+                <!-- INSPECTION PANEL -->
+                <section class="content-panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>All Inspections</h2>
+
+                            <p>
+                                Manage your field inspection activities.
+                            </p>
+                        </div>
+
+                        <span
+                            class="inspection-count"
+                            id="inspectionCount"
+                        >
+                            0 inspections
+                        </span>
+                    </div>
+
+
+                    <!-- SEARCH AND FILTERS -->
+                    <div class="inspection-toolbar">
+
+                        <div class="inspection-filters">
+
+                            <input
+                                type="search"
+                                id="searchInspection"
+                                placeholder="Search inspections..."
+                            >
+
+                            <select id="statusFilter">
+                                <option value="all">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+
+                            <select id="priorityFilter">
+                                <option value="all">All Priorities</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INSPECTION TABLE -->
+                    <div class="inspection-table-wrapper">
+
+                        <table class="inspection-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Inspection</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inspectionTableBody">
+                            </tbody>
+
+                        </table>
+
+                        <div
+                            class="inspection-empty"
+                            id="inspectionEmpty"
+                            hidden
+                        >
+                            <h3>No inspections found</h3>
+
+                            <p>
+                                Create an inspection or change your search filters.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="main-footer">
+                <span>© 2026 FieldSync</span>
+                <span>Offline-First Field Operations Platform</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- AUTHENTICATION -->
+    <script src="../dashboard-auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b12">
+
+    <title>FieldSync | Operations Dashboard</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .auth-checking .app-layout {
+            visibility: hidden;
+        }
+
+        .auth-loading {
+            display: none;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            color: #a5adbf;
+            font-family: Inter, sans-serif;
+        }
+
+        .auth-checking .auth-loading {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 34px;
+            height: 34px;
+            border: 3px solid rgba(255,255,255,.12);
+            border-top-color: #8982fa;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .dashboard-section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 13px;
+            color: #8993a8;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .dashboard-section-label::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #7770ed;
+            content: "";
+        }
+
+        .table-heading {
+            color: #e9edf7;
+            font-weight: 650;
+        }
+
+        .dashboard-table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 14px;
+            color: #778198;
+            font-size: 9px;
+        }
+
+        @media (max-width: 620px) {
+            .dashboard-table-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="auth-checking">
+
+    <!-- AUTHENTICATION LOADING -->
+    <div class="auth-loading">
+        <div class="loading-spinner"></div>
+        <h2>FieldSync</h2>
+        <p>Verifying your account...</p>
+    </div>
+
+    <!-- APPLICATION -->
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">F</div>
+
+                <div class="brand-text">
+                    <h2>FieldSync</h2>
+                    <span>FIELD OPERATIONS</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+
+                    <a href="./dashboard.html" class="nav-link active">
+                        <span class="nav-icon">▦</span>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="./inspections.html" class="nav-link">
+                        <span class="nav-icon">☑</span>
+                        <span>Inspections</span>
+                    </a>
+
+                    <a href="./sync-center.html" class="nav-link">
+                        <span class="nav-icon">↻</span>
+                        <span>Sync Center</span>
+                    </a>
+
+                    <a href="./profile.html" class="nav-link">
+                        <span class="nav-icon">♙</span>
+                        <span>Profile</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <!-- SIDEBAR FOOTER -->
+            <div class="sidebar-footer">
+
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+
+                    <div>
+                        <strong>Need help?</strong>
+                        <p>Manage your field operations.</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">
+                    FieldSync v1.0.0
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <p class="breadcrumb">
+                        Workspace / Dashboard
+                    </p>
+
+                    <h1>Operations Dashboard</h1>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="connection-status">
+                        <span
+                            id="connectionDot"
+                            class="connection-dot"
+                        ></span>
+
+                        <span id="connectionText">
+                            Checking connection...
+                        </span>
+                    </div>
+
+                    <div class="user-profile">
+
+                        <div
+                            class="user-avatar"
+                            id="userAvatar"
+                        >
+                            U
+                        </div>
+
+                        <div class="user-details">
+                            <strong id="userName">Loading...</strong>
+                            <span id="userEmail"></span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="logout-button"
+                            id="logoutBtn"
+                        >
+                            Logout
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- OFFLINE BANNER -->
+            <div
+                class="offline-banner"
+                id="offlineBanner"
+                hidden
+            >
+                <span>⚠</span>
+                You are offline. Your changes will be saved locally
+                and synchronized when the connection returns.
+            </div>
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="page-content">
+
+                <!-- WELCOME -->
+                <section class="welcome-section">
+
+                    <div>
+                        <p class="section-eyebrow">
+                            FIELD OPERATIONS WORKSPACE
+                        </p>
+
+                        <h2>Welcome to FieldSync</h2>
+
+                        <p class="section-description">
+                            Monitor inspections, track field activities
+                            and manage your operational workflow.
+                        </p>
+                    </div>
+
+                    <a
+                        href="./create-inspection.html"
+                        class="primary-button"
+                    >
+                        <span>+</span>
+                        Create Inspection
+                    </a>
+
+                </section>
+
+                <!-- STATISTICS -->
+                <section>
+
+                    <p class="dashboard-section-label">
+                        Operations overview
+                    </p>
+
+                    <div class="stats-grid">
+
+                        <!-- TOTAL -->
+                        <div class="stat-card">
+
+                            <div class="stat-content">
+                                <p>Total Inspections</p>
+                                <h3 id="totalTasks">0</h3>
+                                <span>All recorded inspections</span>
+                            </div>
+
+                            <div class="stat-icon total-icon">▦</div>
+
+                        </div>
+
+                        <!-- COMPLETED -->
+                        <div class="stat-card">
+
+                            <div class="stat-content">
+                                <p>Completed</p>
+                                <h3 id="completedTasks">0</h3>
+                                <span>Successfully completed</span>
+                            </div>
+
+                            <div class="stat-icon completed-icon">✓</div>
+
+                        </div>
+
+                        <!-- PENDING -->
+                        <div class="stat-card">
+
+                            <div class="stat-content">
+                                <p>Pending</p>
+                                <h3 id="pendingTasks">0</h3>
+                                <span>Awaiting completion</span>
+                            </div>
+
+                            <div class="stat-icon pending-icon">◷</div>
+
+                        </div>
+
+                        <!-- SYNC -->
+                        <div class="stat-card">
+
+                            <div class="stat-content">
+                                <p>Pending Sync</p>
+                                <h3 id="pendingSync">0</h3>
+                                <span>Waiting to synchronize</span>
+                            </div>
+
+                            <div class="stat-icon sync-icon">↻</div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- RECENT INSPECTIONS -->
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Recent Inspections</h3>
+                            <p>
+                                Monitor and manage your latest field
+                                inspection records.
+                            </p>
+                        </div>
+
+                        <a
+                            href="./inspections.html"
+                            class="secondary-button"
+                        >
+                            View All <span>→</span>
+                        </a>
+
+                    </div>
+
+                    <!-- TABLE TOOLBAR -->
+                    <div class="table-toolbar">
+
+                        <div class="search-box">
+                            <span>⌕</span>
+
+                            <input
+                                type="search"
+                                id="searchTask"
+                                placeholder="Search inspections..."
+                                aria-label="Search inspections"
+                            >
+                        </div>
+
+                        <div class="filter-group">
+
+                            <select
+                                id="statusFilter"
+                                aria-label="Filter by status"
+                            >
+                                <option value="all">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+
+                            <select
+                                id="priorityFilter"
+                                aria-label="Filter by priority"
+                            >
+                                <option value="all">All Priorities</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="table-container">
+
+                        <table class="data-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Inspection</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="taskTableBody">
+                                <!-- Populated by dashboard.js -->
+                            </tbody>
+
+                        </table>
+
+                        <!-- EMPTY STATE -->
+                        <div
+                            class="empty-message"
+                            id="emptyMessage"
+                            hidden
+                        >
+                            <div class="empty-icon">▦</div>
+
+                            <h3>No inspections found</h3>
+
+                            <p>
+                                Create an inspection to get started
+                                with FieldSync.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="dashboard-table-footer">
+                        <span>
+                            FieldSync inspection management
+                        </span>
+
+                        <a href="./inspections.html">
+                            Manage all inspections →
+                        </a>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="main-footer">
+                <p>© 2026 FieldSync. All rights reserved.</p>
+                <p>Offline-first Field Operations Platform</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- AUTHENTICATION AND PAGE INITIALIZATION -->
+    <script src="../dashboard-auth.js"></script>
+
+</body>
+</html>

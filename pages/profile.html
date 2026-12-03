@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+
+    <title>My Profile | FieldSync</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        /* =========================================
+           PROFILE PAGE
+        ========================================= */
+
+        .profile-page {
+            width: 100%;
+            max-width: 1400px;
+            margin: auto;
+            padding: 28px;
+        }
+
+        .profile-heading {
+            margin-bottom: 26px;
+        }
+
+        .profile-heading h1 {
+            color: #172033;
+            font-size: 28px;
+            font-weight: 750;
+            margin: 0 0 8px;
+        }
+
+        .profile-heading p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* PROFILE GRID */
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* PROFILE CARD */
+
+        .profile-card {
+            min-width: 0;
+            background: #ffffff;
+            border: 1px solid #e8edf4;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+        }
+
+        .profile-card h2 {
+            color: #172033;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 22px;
+        }
+
+        .profile-card > p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* PERSONAL INFORMATION */
+
+        .profile-identity {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .profile-large-avatar {
+            width: 76px;
+            height: 76px;
+            min-width: 76px;
+            border-radius: 50%;
+            background: #d1fae5;
+            color: #047857;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 750;
+        }
+
+        .profile-identity h3 {
+            color: #172033;
+            font-size: 19px;
+            margin: 0 0 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-identity p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* PROFILE INFORMATION */
+
+        .profile-info {
+            display: grid;
+            gap: 16px;
+        }
+
+        .profile-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .profile-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-info-item span:first-child {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .profile-info-item > span:last-child {
+            color: #172033;
+            font-size: 13px;
+            font-weight: 650;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        /* STATUS */
+
+        .profile-status {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534 !important;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px !important;
+            font-weight: 700;
+        }
+
+        /* STATISTICS */
+
+        .profile-stat {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .profile-stat-item {
+            background: #f8fafc;
+            border: 1px solid #edf1f6;
+            padding: 19px;
+            border-radius: 12px;
+            transition: 0.2s ease;
+        }
+
+        .profile-stat-item:hover {
+            transform: translateY(-3px);
+            border-color: #a7f3d0;
+        }
+
+        .profile-stat-item p {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+
+        .profile-stat-item strong {
+            display: block;
+            color: #172033;
+            font-size: 28px;
+            font-weight: 750;
+        }
+
+        /* APPLICATION STATUS */
+
+        .profile-connected {
+            color: #059669 !important;
+        }
+
+        .profile-disconnected {
+            color: #dc2626 !important;
+        }
+
+        .profile-checking {
+            color: #d97706 !important;
+        }
+
+        /* ACCOUNT ACTIONS */
+
+        .profile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .profile-action-btn {
+            min-height: 42px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .profile-refresh {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .profile-refresh:hover {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+
+        .profile-sync {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .profile-sync:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .profile-action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .profile-message {
+            min-height: 20px;
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .profile-message.error {
+            color: #dc2626;
+        }
+
+        .profile-message.success {
+            color: #059669;
+        }
+
+        /* TOPBAR TEXT */
+
+        .user-details strong {
+            color: #172033;
+        }
+
+        .user-details small {
+            color: #64748b;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .profile-page {
+                padding: 16px;
+            }
+
+            .profile-heading h1 {
+                font-size: 23px;
+            }
+
+            .profile-card {
+                padding: 19px;
+            }
+
+            .profile-stat-item {
+                padding: 14px;
+            }
+
+            .profile-stat-item strong {
+                font-size: 24px;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .profile-action-btn {
+                width: 100%;
+            }
+
+            .profile-identity {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body class="auth-checking">
+
+    <!-- =========================================
+         APPLICATION LAYOUT
+    ========================================= -->
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">F</div>
+                <div class="brand-text">FieldSync</div>
+            </div>
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="./dashboard.html" class="nav-link">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="./inspections.html" class="nav-link">
+                    <span class="nav-icon">☷</span>
+                    Inspections
+                </a>
+
+                <a href="./create-inspection.html" class="nav-link">
+                    <span class="nav-icon">＋</span>
+                    Create Inspection
+                </a>
+
+                <a href="./sync-center.html" class="nav-link">
+                    <span class="nav-icon">⟳</span>
+                    Sync Center
+                </a>
+
+                <a href="./profile.html" class="nav-link active">
+                    <span class="nav-icon">♙</span>
+                    Profile
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer">
+                    FieldSync v1.0.0
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <div class="connection-status">
+                    <span
+                        class="connection-dot"
+                        id="connectionDot">
+                    </span>
+
+                    <span id="connectionText">
+                        Checking connection...
+                    </span>
+                </div>
+
+                <div class="user-profile">
+
+                    <div class="user-avatar" id="userAvatar">
+                        U
+                    </div>
+
+                    <div class="user-details">
+                        <strong id="userName">Loading...</strong>
+                        <small id="userEmail"></small>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="logout-button"
+                        id="logoutBtn">
+                        Logout
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- OFFLINE BANNER -->
+
+            <div
+                class="offline-banner"
+                id="offlineBanner"
+                hidden>
+
+                You are currently offline.
+                Your local data remains available.
+
+            </div>
+
+            <!-- PROFILE CONTENT -->
+
+            <section class="profile-page">
+
+                <div class="profile-heading">
+
+                    <h1>My Profile</h1>
+
+                    <p>
+                        Manage and view your FieldSync account information.
+                    </p>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    <!-- PERSONAL INFORMATION -->
+
+                    <section class="profile-card">
+
+                        <h2>Personal Information</h2>
+
+                        <div class="profile-identity">
+
+                            <div
+                                class="profile-large-avatar"
+                                id="profileInitials">
+                                U
+                            </div>
+
+                            <div>
+                                <h3 id="profileName">Loading...</h3>
+                                <p id="profileEmail">Loading...</p>
+                            </div>
+
+                        </div>
+
+                        <div class="profile-info">
+
+                            <div class="profile-info-item">
+
+                                <span>Account Status</span>
+
+                                <span>
+                                    <span
+                                        class="profile-status"
+                                        id="profileStatus">
+                                        Verified
+                                    </span>
+                                </span>
+
+                            </div>
+
+                            <div class="profile-info-item">
+                                <span>Application</span>
+                                <span>FieldSync</span>
+                            </div>
+
+                            <div class="profile-info-item">
+                                <span>Version</span>
+                                <span>1.0.0</span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- INSPECTION STATISTICS -->
+
+                    <section class="profile-card">
+
+                        <h2>Inspection Statistics</h2>
+
+                        <div class="profile-stat">
+
+                            <div class="profile-stat-item">
+                                <p>Total Inspections</p>
+                                <strong id="profileTotalTasks">0</strong>
+                            </div>
+
+                            <div class="profile-stat-item">
+                                <p>Completed</p>
+                                <strong id="profileCompletedTasks">0</strong>
+                            </div>
+
+                            <div class="profile-stat-item">
+                                <p>Pending</p>
+                                <strong id="profilePendingTasks">0</strong>
+                            </div>
+
+                            <div class="profile-stat-item">
+                                <p>In Progress</p>
+                                <strong id="profileInProgressTasks">0</strong>
+                            </div>
+
+                            <div class="profile-stat-item">
+                                <p>Pending Sync</p>
+                                <strong id="profilePendingSync">0</strong>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- APPLICATION INFORMATION -->
+
+                    <section class="profile-card">
+
+                        <h2>Application Information</h2>
+
+                        <div class="profile-info">
+
+                            <div class="profile-info-item">
+                                <span>Storage</span>
+                                <span id="profileStorage">IndexedDB</span>
+                            </div>
+
+                            <div class="profile-info-item">
+                                <span>Offline Support</span>
+                                <span class="profile-connected">Enabled</span>
+                            </div>
+
+                            <div class="profile-info-item">
+                                <span>Authentication</span>
+                                <span>JWT</span>
+                            </div>
+
+                            <div class="profile-info-item">
+                                <span>Backend</span>
+                                <span
+                                    id="profileBackend"
+                                    class="profile-checking">
+                                    Checking...
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- ACCOUNT ACTIONS -->
+
+                    <section class="profile-card">
+
+                        <h2>Account Actions</h2>
+
+                        <p>
+                            Refresh your profile and inspection statistics
+                            using the latest local data.
+                        </p>
+
+                        <div class="profile-actions">
+
+                            <button
+                                type="button"
+                                class="profile-action-btn profile-refresh"
+                                id="refreshProfileBtn">
+
+                                ↻ Refresh Information
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="profile-action-btn profile-sync"
+                                id="syncNowBtn">
+
+                                ⇧ Sync Now
+
+                            </button>
+
+                        </div>
+
+                        <p
+                            class="profile-message"
+                            id="profileMessage"
+                            aria-live="polite">
+
+                            Your profile information is loading...
+
+                        </p>
+
+                    </section>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- AUTHENTICATION AND PAGE INITIALIZATION -->
+
+    <script src="../dashboard-auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+
+    <title>FieldSync | Field Operations Dashboard</title>
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .auth-checking .app-layout {
+            visibility: hidden;
+        }
+
+        .auth-loading {
+            display: none;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            color: #64748b;
+            font-family: Inter, sans-serif;
+        }
+
+        .auth-checking .auth-loading {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body class="auth-checking">
+
+    <!-- Authentication Loading Screen -->
+    <div class="auth-loading">
+        <h2>FieldSync</h2>
+        <p>Verifying your account...</p>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">F</div>
+                <div class="brand-text">
+                    <h2>FieldSync</h2>
+                    <span>FIELD OPERATIONS</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <nav class="sidebar-nav">
+                    <a href="#overview" class="nav-link active" data-section="overview">
+                        <span class="nav-icon">▦</span>
+                        <span>Overview</span>
+                    </a>
+
+                    <a href="#inspections" class="nav-link" data-section="inspections">
+                        <span class="nav-icon">☑</span>
+                        <span>Inspections</span>
+                    </a>
+
+                    <a href="#sync-center" class="nav-link" data-section="sync-center">
+                        <span class="nav-icon">↻</span>
+                        <span>Sync Center</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-help">
+                    <div class="help-icon">?</div>
+                    <div>
+                        <strong>Need help?</strong>
+                        <p>Manage your field operations.</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">
+                    FieldSync v1.0.0
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <div>
+                        <p class="breadcrumb">Workspace / Dashboard</p>
+                        <h1>Dashboard</h1>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="connection-status">
+                        <span id="connectionDot" class="connection-dot"></span>
+                        <span id="connectionText">Checking connection...</span>
+                    </div>
+
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+
+                        <div class="user-details">
+                            <strong id="userName">Loading...</strong>
+                            <span id="userEmail"></span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="logout-button"
+                            id="logoutBtn"
+                            title="Logout"
+                        >
+                            Logout
+                        </button>
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- Offline Banner -->
+            <div class="offline-banner" id="offlineBanner" hidden>
+                <span>⚠</span>
+                You are currently offline. Your changes will be saved locally and synced when you reconnect.
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="page-content">
+
+                <!-- Overview Section -->
+                <section class="content-section active" id="overview">
+
+                    <div class="welcome-section">
+                        <div>
+                            <p class="section-eyebrow">WORKSPACE OVERVIEW</p>
+                            <h2>Welcome to FieldSync</h2>
+                            <p class="section-description">
+                                Manage inspections, track progress, and synchronize your field data.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="primary-button"
+                            id="createTaskBtn"
+                        >
+                            <span>+</span>
+                            Create Inspection
+                        </button>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-icon total-icon">▦</div>
+                            <div class="stat-content">
+                                <p>Total Inspections</p>
+                                <h3 id="totalTasks">0</h3>
+                                <span>All recorded inspections</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon completed-icon">✓</div>
+                            <div class="stat-content">
+                                <p>Completed</p>
+                                <h3 id="completedTasks">0</h3>
+                                <span>Successfully completed</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon pending-icon">◷</div>
+                            <div class="stat-content">
+                                <p>Pending</p>
+                                <h3 id="pendingTasks">0</h3>
+                                <span>Inspections in progress</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon sync-icon">↻</div>
+                            <div class="stat-content">
+                                <p>Pending Sync</p>
+                                <h3 id="pendingSync">0</h3>
+                                <span>Waiting to synchronize</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Recent Inspections -->
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Recent Inspections</h3>
+                                <p>View and manage your inspection records.</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                data-section="inspections"
+                            >
+                                View All
+                            </button>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="table-toolbar">
+
+                            <div class="search-box">
+                                <span>⌕</span>
+                                <input
+                                    type="search"
+                                    id="searchTask"
+                                    placeholder="Search inspections..."
+                                >
+                            </div>
+
+                            <div class="filter-group">
+
+                                <select id="statusFilter">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+
+                                <select id="priorityFilter">
+                                    <option value="all">All Priorities</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Inspection Table -->
+                        <div class="table-container">
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Inspection</th>
+                                        <th>Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Due Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="taskTableBody">
+                                    <!-- Inspection rows are generated by app.js -->
+                                </tbody>
+
+                            </table>
+
+                            <div class="empty-message" id="emptyMessage" hidden>
+                                <div class="empty-icon">▦</div>
+                                <h3>No inspections found</h3>
+                                <p>Create an inspection to get started.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Inspections Section -->
+                <section class="content-section" id="inspections">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-eyebrow">FIELD OPERATIONS</p>
+                            <h2>Inspections</h2>
+                            <p class="section-description">
+                                Create, update, and track your field inspections.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="primary-button"
+                            data-open-task-modal
+                        >
+                            <span>+</span>
+                            Create Inspection
+                        </button>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>All Inspections</h3>
+                                <p>Your inspection records are available here.</p>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Inspection</th>
+                                        <th>Category</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Due Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="inspectionTableBody">
+                                    <!-- Optional separate table if supported by app.js -->
+                                </tbody>
+
+                            </table>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Sync Center Section -->
+                <section class="content-section" id="sync-center">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-eyebrow">DATA MANAGEMENT</p>
+                            <h2>Sync Center</h2>
+                            <p class="section-description">
+                                Monitor offline records and synchronize your data.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="primary-button"
+                            id="syncNowBtn"
+                        >
+                            ↻ Sync Now
+                        </button>
+                    </div>
+
+                    <!-- Sync Status -->
+                    <div class="sync-status-card">
+
+                        <div class="sync-status-icon">↻</div>
+
+                        <div class="sync-status-content">
+                            <h3 id="syncStatusTitle">Ready to synchronize</h3>
+                            <p id="syncStatusDescription">
+                                Your local inspection data will synchronize with the server when online.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- Sync Statistics -->
+                    <div class="stats-grid sync-stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-icon sync-icon">⌁</div>
+                            <div class="stat-content">
+                                <p>Connection</p>
+                                <h3 id="syncConnection">Checking...</h3>
+                                <span>Network status</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon pending-icon">◷</div>
+                            <div class="stat-content">
+                                <p>Pending Records</p>
+                                <h3 id="syncPendingCount">0</h3>
+                                <span>Waiting for sync</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon total-icon">▤</div>
+                            <div class="stat-content">
+                                <p>Storage</p>
+                                <h3 id="storageType">IndexedDB</h3>
+                                <span>Local database</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon completed-icon">✓</div>
+                            <div class="stat-content">
+                                <p>Last Sync</p>
+                                <h3 id="lastSyncTime">Never</h3>
+                                <span>Most recent sync</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Sync History -->
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h3>Synchronization Activity</h3>
+                                <p>Review your recent synchronization activity.</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                id="refreshTasksBtn"
+                            >
+                                Refresh
+                            </button>
+                        </div>
+
+                        <div class="sync-history" id="syncHistory">
+                            <div class="empty-message">
+                                <div class="empty-icon">↻</div>
+                                <h3>No sync activity yet</h3>
+                                <p>Your synchronization history will appear here.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Create / Edit Inspection Modal -->
+    <div
+        class="modal-overlay"
+        id="taskModal"
+        hidden
+        aria-hidden="true"
+    >
+
+        <div
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+
+            <div class="modal-header">
+                <div>
+                    <p class="section-eyebrow">FIELD OPERATIONS</p>
+                    <h2 id="modalTitle">Create Inspection</h2>
+                    <p class="modal-description">
+                        Enter the inspection details below.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="modal-close"
+                    id="closeModal"
+                    aria-label="Close modal"
+                >
+                    ×
+                </button>
+            </div>
+
+            <form id="taskForm">
+
+                <div class="form-group">
+                    <label for="taskTitle">Inspection Title *</label>
+                    <input
+                        type="text"
+                        id="taskTitle"
+                        name="title"
+                        placeholder="Enter inspection title"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="taskCategory">Category *</label>
+                    <select id="taskCategory" name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Safety">Safety</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Quality">Quality</option>
+                        <option value="Equipment">Equipment</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority" name="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskStatus">Status</label>
+                        <select id="taskStatus" name="status">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDate">Due Date *</label>
+                    <input
+                        type="date"
+                        id="taskDate"
+                        name="dueDate"
+                        required
+                    >
+                </div>
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="cancelModal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                        id="saveTaskBtn"
+                    >
+                        Save Inspection
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Authentication script verifies the user and loads app.js -->
+    <script src="./dashboard-auth.js"></script>
+
+</body>
+</html>
