@@ -26,7 +26,8 @@
 
     const DB_PREFIX = "FieldSyncDB_";
 
-    const API_URL = "http://localhost:5000/api";
+    // DEPLOYED RENDER BACKEND
+    const API_URL = "https://fieldsync-backend-fgb8.onrender.com/api";
 
     const TOKEN_KEY = "fieldsync-token";
     const USER_KEY = "fieldsync-user";
