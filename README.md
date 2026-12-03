@@ -163,6 +163,25 @@ When connectivity returns, the application attempts to synchronize pending chang
 - Improved conflict resolution
 - Automated testing
 
+
+## Application Screenshots
+
+### Dashboard
+![FieldSync Dashboard](screenshots/dashboard.png)
+
+### Inspections
+![Inspection Management](screenshots/inspections.png)
+
+### Create Inspection
+![Create Inspection](screenshots/create-inspection.png)
+
+### Sync Center
+![Synchronization Center](screenshots/sync-center.png)
+
+### User Profile
+![User Profile](screenshots/profile.png)
+
+
 ## Author
 
 **Soma Priya Gundreddy**
