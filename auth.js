@@ -1,28 +1,22 @@
 
 /* =========================================================
-   FIELDSYNC
-   JWT Authentication
-   Login + Registration
+   FIELDSYNC - LOGIN & REGISTRATION
 ========================================================= */
 
-const AUTH_API = "http://localhost:5000/api/auth";
+const AUTH_API = "https://fieldsync-backend-fgb8.onrender.com/api/auth";
 
 const TOKEN_KEY = "fieldsync-token";
 const USER_KEY = "fieldsync-user";
 
 const DASHBOARD_URL = "./pages/dashboard.html";
 
-// ---------------------------------------------------------
-// ELEMENTS
-// ---------------------------------------------------------
-
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
 const authMessage = document.getElementById("authMessage");
 
-// ---------------------------------------------------------
-// MESSAGE HANDLER
-// ---------------------------------------------------------
+/* =========================================================
+   1. MESSAGE HANDLER
+========================================================= */
 
 function showMessage(message, isError = false) {
     if (!authMessage) return;
@@ -31,116 +25,130 @@ function showMessage(message, isError = false) {
     authMessage.style.color = isError ? "#dc2626" : "#059669";
 }
 
-// ---------------------------------------------------------
-// SESSION HANDLER
-// ---------------------------------------------------------
+/* =========================================================
+   2. SAVE SESSION
+========================================================= */
 
 function saveSession(result) {
-    const token =
-        result.token ||
-        result.accessToken ||
-        result.data?.token ||
-        result.data?.accessToken;
 
-    const user =
-        result.user ||
-        result.data?.user ||
-        null;
+    const token = result.token || result.data?.token;
+
+    const user = result.user || result.data?.user;
 
     if (!token || typeof token !== "string") {
-        throw new Error(
-            "Authentication succeeded, but the server did not return a valid JWT token."
-        );
+        throw new Error("Server did not return a valid login token.");
+    }
+
+    if (!user || !user.id) {
+        throw new Error("Server did not return valid user information.");
     }
 
     sessionStorage.setItem(TOKEN_KEY, token);
-
-    if (user) {
-        sessionStorage.setItem(USER_KEY, JSON.stringify(user));
-    } else {
-        sessionStorage.removeItem(USER_KEY);
-    }
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
 
     return { token, user };
 }
 
-// ---------------------------------------------------------
-// API RESPONSE HANDLER
-// ---------------------------------------------------------
+/* =========================================================
+   3. API RESPONSE HANDLER
+========================================================= */
 
 async function readAPIResponse(response) {
+
     let result;
 
     try {
         result = await response.json();
     } catch {
-        throw new Error("The server returned an invalid response.");
+        throw new Error("Invalid server response.");
     }
 
     if (!response.ok || result.success === false) {
         throw new Error(
-            result.message || `Request failed with status ${response.status}.`
+            result.message || `Request failed: ${response.status}`
         );
     }
 
     return result;
 }
 
-// ---------------------------------------------------------
-// BUTTON HANDLER
-// ---------------------------------------------------------
+/* =========================================================
+   4. BUTTON LOADING
+========================================================= */
 
-function setButtonLoading(button, isLoading, loadingText, normalText) {
+function setButtonLoading(button, loading, loadingText, normalText) {
+
     if (!button) return;
 
-    button.disabled = isLoading;
-    button.textContent = isLoading ? loadingText : normalText;
+    button.disabled = loading;
+    button.textContent = loading ? loadingText : normalText;
 }
 
-// ---------------------------------------------------------
-// ALREADY AUTHENTICATED USER
-// ---------------------------------------------------------
+/* =========================================================
+   5. REDIRECT ALREADY LOGGED-IN USER
+========================================================= */
 
-function redirectAuthenticatedUser() {
+async function redirectAuthenticatedUser() {
+
     const token = sessionStorage.getItem(TOKEN_KEY);
 
-    const currentPage = window.location.pathname
-        .split("/")
-        .pop()
-        .toLowerCase();
+    if (!token) return false;
 
-    const authPages = [
-        "login.html",
-        "register.html",
-        "index.html"
-    ];
+    try {
 
-    if (token && authPages.includes(currentPage)) {
+        const response = await fetch(`${AUTH_API}/me`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json"
+            },
+            cache: "no-store"
+        });
+
+        const result = await readAPIResponse(response);
+
+        if (!result.user) {
+            throw new Error("User session could not be verified.");
+        }
+
+        sessionStorage.setItem(
+            USER_KEY,
+            JSON.stringify(result.user)
+        );
+
         window.location.replace(DASHBOARD_URL);
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Existing session verification failed:", error);
+
+        if (error.message.includes("401") || error.message.includes("403")) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(USER_KEY);
+        }
+
+        return false;
     }
 }
 
-redirectAuthenticatedUser();
-
-// =========================================================
-// LOGIN
-// =========================================================
+/* =========================================================
+   6. LOGIN
+========================================================= */
 
 if (loginForm) {
+
     loginForm.addEventListener("submit", async (event) => {
+
         event.preventDefault();
 
         const emailInput = document.getElementById("email");
         const passwordInput = document.getElementById("password");
         const button = document.getElementById("loginButton");
 
-        if (!emailInput || !passwordInput) {
-            showMessage("Login form fields are missing.", true);
-            return;
-        }
-
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
+        const email = emailInput?.value.trim();
+        const password = passwordInput?.value;
 
         if (!email || !password) {
             showMessage("Please enter your email and password.", true);
@@ -151,30 +159,17 @@ if (loginForm) {
         showMessage("");
 
         try {
+
             const response = await fetch(`${AUTH_API}/login`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
+                    Accept: "application/json"
                 },
-                body: JSON.stringify({
-                    email,
-                    password
-                })
+                body: JSON.stringify({ email, password })
             });
 
             const result = await readAPIResponse(response);
-
-            console.log("Login API response:", {
-                success: result.success,
-                hasToken: Boolean(
-                    result.token ||
-                    result.accessToken ||
-                    result.data?.token ||
-                    result.data?.accessToken
-                ),
-                hasUser: Boolean(result.user || result.data?.user)
-            });
 
             saveSession(result);
 
@@ -183,7 +178,9 @@ if (loginForm) {
             window.location.replace(DASHBOARD_URL);
 
         } catch (error) {
+
             console.error("Login error:", error);
+
             showMessage(error.message || "Unable to log in.", true);
 
             setButtonLoading(button, false, "Signing in...", "Sign In");
@@ -191,36 +188,23 @@ if (loginForm) {
     });
 }
 
-// =========================================================
-// REGISTER
-// =========================================================
+/* =========================================================
+   7. REGISTRATION
+========================================================= */
 
 if (registerForm) {
+
     registerForm.addEventListener("submit", async (event) => {
+
         event.preventDefault();
 
-        const nameInput = document.getElementById("name");
-        const emailInput = document.getElementById("email");
-        const passwordInput = document.getElementById("password");
-        const confirmPasswordInput =
-            document.getElementById("confirmPassword");
+        const name = document.getElementById("name")?.value.trim();
+        const email = document.getElementById("email")?.value.trim();
+        const password = document.getElementById("password")?.value;
+        const confirmPassword =
+            document.getElementById("confirmPassword")?.value;
 
         const button = document.getElementById("registerButton");
-
-        if (
-            !nameInput ||
-            !emailInput ||
-            !passwordInput ||
-            !confirmPasswordInput
-        ) {
-            showMessage("Registration form fields are missing.", true);
-            return;
-        }
-
-        const name = nameInput.value.trim();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-        const confirmPassword = confirmPasswordInput.value;
 
         if (!name || !email || !password || !confirmPassword) {
             showMessage("Please complete all required fields.", true);
@@ -233,10 +217,7 @@ if (registerForm) {
         }
 
         if (password.length < 8 || password.length > 72) {
-            showMessage(
-                "Password must contain 8 to 72 characters.",
-                true
-            );
+            showMessage("Password must contain 8 to 72 characters.", true);
             return;
         }
 
@@ -250,31 +231,17 @@ if (registerForm) {
         showMessage("");
 
         try {
+
             const response = await fetch(`${AUTH_API}/register`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
+                    Accept: "application/json"
                 },
-                body: JSON.stringify({
-                    name,
-                    email,
-                    password
-                })
+                body: JSON.stringify({ name, email, password })
             });
 
             const result = await readAPIResponse(response);
-
-            console.log("Registration API response:", {
-                success: result.success,
-                hasToken: Boolean(
-                    result.token ||
-                    result.accessToken ||
-                    result.data?.token ||
-                    result.data?.accessToken
-                ),
-                hasUser: Boolean(result.user || result.data?.user)
-            });
 
             saveSession(result);
 
@@ -283,8 +250,13 @@ if (registerForm) {
             window.location.replace(DASHBOARD_URL);
 
         } catch (error) {
+
             console.error("Registration error:", error);
-            showMessage(error.message || "Unable to create account.", true);
+
+            showMessage(
+                error.message || "Unable to create account.",
+                true
+            );
 
             setButtonLoading(
                 button,
@@ -296,4 +268,10 @@ if (registerForm) {
     });
 }
 
-console.log("FieldSync authentication script loaded.");
+/* =========================================================
+   8. START AUTHENTICATION PAGE
+========================================================= */
+
+redirectAuthenticatedUser();
+
+console.log("FieldSync authentication loaded.");

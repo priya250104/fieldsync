@@ -1,32 +1,35 @@
 
 /* =========================================================
-   FIELDSYNC
-   Dashboard Authentication + User Profile + Logout
+   FIELDSYNC - DASHBOARD AUTHENTICATION
 ========================================================= */
 
-const AUTH_API_URL = "http://localhost:5000/api/auth";
+const AUTH_API_URL = "https://fieldsync-backend-fgb8.onrender.com/api/auth";
 
 const TOKEN_KEY = "fieldsync-token";
 const USER_KEY = "fieldsync-user";
 
+const LOGIN_URL = "../login.html";
 
 /* =========================================================
    1. LOGOUT
 ========================================================= */
 
 function logoutUser() {
+
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
 
-    window.location.replace("/login.html");
-}
+    window.fieldSyncUser = null;
 
+    window.location.replace(LOGIN_URL);
+}
 
 /* =========================================================
    2. DISPLAY USER
 ========================================================= */
 
 function displayUser(user) {
+
     const userName = document.getElementById("userName");
     const userEmail = document.getElementById("userEmail");
     const userAvatar = document.getElementById("userAvatar");
@@ -40,32 +43,32 @@ function displayUser(user) {
     }
 
     if (userAvatar) {
-        userAvatar.textContent = user.name
-            ? user.name.trim().charAt(0).toUpperCase()
-            : "U";
+        userAvatar.textContent =
+            (user.name || "User").trim().charAt(0).toUpperCase();
     }
 }
-
 
 /* =========================================================
    3. LOGOUT BUTTON
 ========================================================= */
 
 function setupLogout() {
+
     const logoutBtn = document.getElementById("logoutBtn");
 
-    if (logoutBtn && !logoutBtn.dataset.logoutBound) {
-        logoutBtn.dataset.logoutBound = "true";
-        logoutBtn.addEventListener("click", logoutUser);
-    }
+    if (!logoutBtn || logoutBtn.dataset.logoutBound) return;
+
+    logoutBtn.dataset.logoutBound = "true";
+
+    logoutBtn.addEventListener("click", logoutUser);
 }
 
-
 /* =========================================================
-   4. LOAD COMMON.JS AND PAGE SCRIPT
+   4. LOAD PAGE SCRIPTS
 ========================================================= */
 
 function loadPageScript() {
+
     const pageName = window.location.pathname
         .split("/")
         .pop()
@@ -91,14 +94,15 @@ function loadPageScript() {
     commonScript.src = "../js/common.js";
 
     commonScript.onload = () => {
-        console.log("common.js loaded successfully.");
+
+        console.log("common.js loaded.");
 
         const pageScript = document.createElement("script");
 
         pageScript.src = `../js/${scriptName}`;
 
         pageScript.onload = () => {
-            console.log(`${scriptName} loaded successfully.`);
+            console.log(`${scriptName} loaded.`);
         };
 
         pageScript.onerror = () => {
@@ -115,84 +119,94 @@ function loadPageScript() {
     document.body.appendChild(commonScript);
 }
 
-
 /* =========================================================
-   5. VERIFY AUTHENTICATION
+   5. VERIFY DASHBOARD ACCESS
 ========================================================= */
 
 async function verifyDashboardAccess() {
+
     console.log("Checking FieldSync authentication...");
 
     const token = sessionStorage.getItem(TOKEN_KEY);
 
     if (!token) {
-        console.warn("No login token found. Redirecting to login.");
 
-        window.location.replace("../login.html");
+        console.warn("No token found.");
+
+        window.location.replace(LOGIN_URL);
+
         return;
     }
 
     try {
+
         const response = await fetch(`${AUTH_API_URL}/me`, {
             method: "GET",
             headers: {
-                "Authorization": `Bearer ${token}`,
-                "Accept": "application/json"
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json"
             },
             cache: "no-store"
         });
-
-        console.log(
-            "Authentication response status:",
-            response.status
-        );
 
         let result;
 
         try {
             result = await response.json();
         } catch {
-            throw new Error("Authentication server returned invalid JSON.");
+            throw new Error("Invalid authentication server response.");
         }
 
-        console.log("Authentication response:", result);
+        console.log("Authentication response:", response.status, result);
 
-        if (!response.ok || !result.success || !result.user) {
-            console.error("Authentication failed.");
+        if (response.status === 401 || response.status === 403) {
 
-            logoutUser();
+            sessionStorage.removeItem(TOKEN_KEY);
+            sessionStorage.removeItem(USER_KEY);
+
+            window.location.replace(LOGIN_URL);
+
             return;
         }
 
-        // Store authenticated user.
-        window.fieldSyncUser = result.user;
+        if (!response.ok) {
+            throw new Error(
+                result.message || `Server error: ${response.status}`
+            );
+        }
+
+        const user = result.user || result.data?.user;
+
+        if (!result.success || !user || !user.id) {
+            throw new Error("Unable to verify your user account.");
+        }
+
+        window.fieldSyncUser = user;
 
         sessionStorage.setItem(
             USER_KEY,
-            JSON.stringify(result.user)
+            JSON.stringify(user)
         );
 
-        // Display profile.
-        displayUser(result.user);
+        displayUser(user);
 
-        // Setup logout.
         setupLogout();
 
-        // Remove authentication loading state.
         document.body.classList.remove("auth-checking");
 
-        // Load the correct page scripts.
         loadPageScript();
 
-        console.log("Authentication successful!");
-        console.log("Welcome:", result.user.name || "User");
+        console.log("Dashboard authentication successful.");
 
     } catch (error) {
+
         console.error("Dashboard authentication error:", error);
 
-        const loadingScreen = document.querySelector(".auth-loading");
+        const loadingScreen =
+            document.querySelector(".auth-loading");
 
         if (loadingScreen) {
+
             loadingScreen.innerHTML = `
                 <h2>FieldSync</h2>
                 <p>Unable to verify your account.</p>
@@ -200,14 +214,20 @@ async function verifyDashboardAccess() {
                 <button onclick="window.location.reload()">
                     Retry
                 </button>
+                <button onclick="logoutUser()">
+                    Back to Login
+                </button>
             `;
         }
+
+        document.body.classList.remove("auth-checking");
     }
 }
 
-
 /* =========================================================
-   6. START AUTHENTICATION
+   6. START
 ========================================================= */
 
 verifyDashboardAccess();
+
+console.log("FieldSync dashboard authentication loaded.");
