@@ -1,101 +1,61 @@
 
-# FieldSync – Offline-First Field Operations & Inspection Management Platform
+# FieldSync – Offline-First Field Operations Management Platform
 
-FieldSync is a full-stack web application designed to manage field operations and inspection activities efficiently. It provides secure authentication, inspection management, offline data storage, and automatic synchronization with a backend server when internet connectivity is restored.
+FieldSync is a web-based field operations and inspection management application designed to help field teams manage inspections, track tasks, and synchronize data even when internet connectivity is unavailable.
 
-The application is designed to support field workers who may need to continue working in areas with unstable or limited internet connectivity.
+## Features
 
----
+- User registration and login
+- JWT-based authentication
+- Secure password hashing
+- Dashboard for managing field operations
+- Create, view, edit, and delete inspections
+- User-specific task management
+- Offline data storage using IndexedDB
+- Background synchronization when connectivity returns
+- Sync Center for monitoring synchronization
+- Profile management
+- Responsive web interface
+- Service Worker support
 
-## Project Overview
+## Tech Stack
 
-FieldSync helps users create, manage, track, and synchronize field inspection records through a centralized workspace.
+### Frontend
+- HTML5
+- CSS3
+- JavaScript
+- IndexedDB
+- Service Workers
 
-It uses IndexedDB to store inspection data locally and a synchronization queue to manage pending operations. When the internet connection becomes available, the application synchronizes pending changes with the backend API.
+### Backend
+- Node.js
+- Express.js
+- REST API
+- JSON file storage
 
----
+### Authentication
+- JSON Web Tokens (JWT)
+- bcryptjs
 
-## Key Features
-
-### 1. Authentication & Security
-- User registration and login.
-- JWT-based authentication.
-- Protected backend API routes.
-- User-specific inspection data.
-- Secure session handling.
-
-### 2. Dashboard
-- Overview of field inspection activities.
-- Inspection statistics.
-- Task status monitoring.
-- Connection status indicator.
-
-### 3. Inspection Management
-- Create new inspections.
-- View inspection records.
-- Update existing inspections.
-- Delete inspections.
-- Manage task priority and status.
-
-### 4. Offline-First Functionality
-- Store inspection records using IndexedDB.
-- Access locally stored data without internet.
-- Maintain a synchronization queue.
-- Preserve pending operations until synchronization succeeds.
-
-### 5. Automatic Data Synchronization
-- Synchronize pending operations with the backend.
-- Process create, update, and delete operations.
-- Automatically attempt synchronization when connectivity returns.
-- Track pending synchronization operations.
-
-### 6. Sync Center
-- Monitor synchronization activities.
-- View pending operations.
-- Check internet connectivity.
-- Manage synchronization.
-
-### 7. Profile Management
-- Display account information.
-- View inspection statistics.
-- Monitor pending synchronization count.
-- Check backend connection status.
-
----
-
-## Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Frontend | HTML5, CSS3, JavaScript |
-| Backend | Node.js, Express.js |
-| Authentication | JSON Web Token (JWT) |
-| Database | IndexedDB |
-| Backend Storage | JSON File Storage |
-| API | REST API |
-| Offline Support | IndexedDB, Service Worker |
-| Development Tools | VS Code, npm, Git, GitHub |
-
----
+### Development Tools
+- Visual Studio Code
+- Git
+- GitHub
+- Live Server
 
 ## Project Architecture
 
 ```text
 FieldSync/
 │
-├── backend/
-│   ├── middleware/
-│   │   └── authMiddleware.js
-│   │
-│   ├── routes/
-│   │   └── authRoutes.js
-│   │
-│   ├── data/
-│   │   └── tasks.json
-│   │
-│   ├── .env
-│   ├── package.json
-│   └── server.js
+├── index.html
+├── login.html
+├── register.html
+├── style.css
+├── auth.js
+├── dashboard-auth.js
+├── manifest.json
+├── sw.js
 │
 ├── pages/
 │   ├── dashboard.html
@@ -112,192 +72,107 @@ FieldSync/
 │   ├── sync-center.js
 │   └── profile.js
 │
-├── index.html
-├── login.html
-├── register.html
-├── style.css
-├── app.js
-├── auth.js
-├── dashboard-auth.js
-├── manifest.json
-├── sw.js
-└── README.md
+└── backend/
+    ├── server.js
+    ├── middleware/
+    │   └── authMiddleware.js
+    ├── routes/
+    │   └── authRoutes.js
+    ├── data/
+    ├── package.json
+    └── .env
 ```
-
----
-
-## Application Workflow
-
-1. The user registers or logs in.
-2. The backend validates credentials and generates a JWT.
-3. The frontend uses the JWT to access protected APIs.
-4. Inspection records are stored locally in IndexedDB.
-5. Offline changes are added to the synchronization queue.
-6. When internet connectivity returns, pending operations are sent to the backend.
-7. Successfully synchronized operations are removed from the queue.
-
----
 
 ## Installation and Setup
 
-### Prerequisites
-
-Install the following tools:
-
-- Node.js
-- npm
-- Visual Studio Code
-- Git
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/fieldsync.git
+git clone https://github.com/priya250104/fieldsync.git
 ```
 
-Navigate into the project:
+### 2. Open the project
 
 ```bash
 cd fieldsync
 ```
 
-### 2. Install Backend Dependencies
+### 3. Install backend dependencies
 
 ```bash
 cd backend
 npm install
 ```
 
-### 3. Configure Environment Variables
+### 4. Configure environment variables
 
-Create a `.env` file inside the backend directory.
+Create a `.env` file inside the backend folder.
 
 ```env
 PORT=5000
-JWT_SECRET=your_secure_secret_key
+JWT_SECRET=your_secure_random_secret
+JWT_EXPIRES_IN=1d
 ```
 
-Use a strong secret for JWT signing. Do not commit your actual `.env` file to GitHub.
+Use your own secure secret. Never commit `.env` to GitHub.
 
-### 4. Start the Backend Server
+### 5. Start the backend
 
 ```bash
 npm run dev
 ```
 
-Backend server:
+### 6. Start the frontend
 
-```text
-http://localhost:5000
-```
+Open the project using VS Code Live Server.
 
-Health check:
+Open `index.html` in your browser through Live Server.
 
-```text
-http://localhost:5000/api/health
-```
+For local development, configure the frontend API URL to:
 
-### 5. Start the Frontend
-
-Open the project root folder in Visual Studio Code.
-
-Use the Live Server extension to launch:
-
-```text
-index.html
-```
-
-The application will open in your browser.
-
----
-
-## API Endpoints
-
-Base URL:
-
-```text
+```javascript
 http://localhost:5000/api
 ```
 
-### Authentication
+## Offline Functionality
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /auth/register | Register a new user |
-| POST | /auth/login | Authenticate user |
-| GET | /auth/me | Get authenticated user |
+FieldSync uses IndexedDB to store inspection data locally.
 
-### Inspection Management
+When the internet connection is unavailable:
+- Users can continue working with locally stored data.
+- Changes are added to a synchronization queue.
+- Pending operations are retained until synchronization succeeds.
 
-All inspection endpoints require a valid JWT.
+When connectivity returns, the application attempts to synchronize pending changes with the backend.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /tasks | Retrieve user inspections |
-| GET | /tasks/:id | Retrieve an inspection |
-| POST | /tasks | Create an inspection |
-| PUT | /tasks/:id | Update an inspection |
-| DELETE | /tasks/:id | Delete an inspection |
+## Security
 
----
+- Password hashing using bcryptjs
+- JWT-based authentication
+- Protected backend routes
+- User-specific data access
+- Environment variables for secret configuration
 
-## Offline Synchronization
+## Future Enhancements
 
-FieldSync uses an offline-first approach.
-
-When the application is offline:
-
-- Users can work with locally stored inspection data.
-- Changes are recorded in IndexedDB.
-- Pending operations are maintained in a synchronization queue.
-
-When connectivity is restored:
-
-- The application attempts to process pending operations.
-- Data is sent to the authenticated backend API.
-- Successfully processed operations are removed from the queue.
-
-This approach helps reduce data loss during temporary network interruptions.
-
----
-
-## Future Improvements
-
-- Migration from JSON file storage to PostgreSQL or MongoDB.
-- Role-based access control.
-- Image attachments for inspection records.
-- GPS-based inspection tracking.
-- Advanced analytics and reporting.
-- Improved synchronization conflict resolution.
-- Cloud deployment and production monitoring.
-
----
-
-## What I Learned
-
-Through this project, I gained practical experience with:
-
-- Building a full-stack application using JavaScript.
-- Developing RESTful APIs using Express.js.
-- Implementing JWT authentication.
-- Working with IndexedDB.
-- Implementing offline-first application architecture.
-- Managing asynchronous API requests.
-- Handling network connectivity events.
-- Designing reusable JavaScript modules.
-- Integrating frontend and backend systems.
-
----
+- PostgreSQL database integration
+- Role-based access control
+- Advanced analytics and reporting
+- Image uploads for inspections
+- Real-time synchronization monitoring
+- Improved conflict resolution
+- Automated testing
 
 ## Author
 
 **Soma Priya Gundreddy**
 
-- GitHub: https://github.com/priya250104
-- LinkedIn: https://linkedin.com/in/soma-priya-gundreddy
+B.Tech – Computer Science and Engineering (Artificial Intelligence)
+
+GitHub: https://github.com/priya250104
+
+LinkedIn: https://linkedin.com/in/soma-priya-gundreddy
 
 ---
 
-## License
-
-This project is developed for educational and portfolio purposes.
+⭐ If you find this project interesting, consider giving it a star!
