@@ -1,0 +1,44 @@
+# ==========================================
+# FIELDSYNC - GIT IGNORE
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies
+node_modules/
+backend/node_modules/
+
+# Local user and task data
+backend/data/
+!backend/data/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# Cache and temporary files
+.cache/
+.temp/
+tmp/
+temp/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Coverage reports
+coverage/
